@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home - AppEcos{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="{% static 'core/img/arbol.jpg' %}" class="d-block w-100" alt="Árbol">
+    </div>
+    <div class="carousel-item">
+      <img src="{% static 'core/img/arbolroto.jpg' %}" class="d-block w-100" alt="Bosque">
+    </div>
+    <div class="carousel-item">
+      <img src="{% static 'core/img/world.jpg' %}" class="d-block w-100" alt="Lago">
+    </div>
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<div class="separador-productos text-center py-5">
+  <h2 class="fw-bold">Productos</h2>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'core/js/script.js' %}"></script>
+{% endblock %}

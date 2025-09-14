@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Registro | AppEcos{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/css/register.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="card shadow-lg p-4">
+        <h2 class="text-center mb-4">Crear Cuenta</h2>
+        <form id="registerForm" method="post">
+            {% csrf_token %}
+
+            <!-- Nombre -->
+            <div class="mb-3">
+                <label for="name" class="form-label">Nombre completo</label>
+                <input type="text" class="form-control" id="name" name="name"
+                       required minlength="3" maxlength="100"
+                       pattern="^[a-zA-ZÁÉÍÓÚáéíóúÑñ\s]+$"
+                       title="Solo letras y espacios">
+            </div>
+
+            <!-- Correo -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+
+            <!-- Celular Chile -->
+            <div class="mb-3">
+                <label for="phone" class="form-label">Número de celular</label>
+                <input type="tel" class="form-control" id="phone" name="phone"
+                       placeholder="+56 9 1234 5678"
+                       pattern="^\+56\s9\s\d{4}\s\d{4}$"
+                       required
+                       title="Formato válido: +56 9 1234 5678">
+            </div>
+
+            <!-- Fecha de nacimiento -->
+            <div class="mb-3">
+                <label for="birthdate" class="form-label">Fecha de nacimiento</label>
+                <input type="date" class="form-control" id="birthdate" name="birthdate" required>
+            </div>
+
+            <!-- Dirección -->
+            <div class="mb-3">
+                <label for="address" class="form-label">Dirección</label>
+                <input type="text" class="form-control" id="address" name="address" required minlength="5">
+            </div>
+
+            <!-- Contraseña -->
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password"
+                       required minlength="6"
+                       title="Mínimo 6 caracteres">
+            </div>
+
+            <!-- Confirmar Contraseña -->
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label">Confirmar contraseña</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+
+            <div class="h-captcha" data-sitekey="TU_SITE_KEY"></div>
+
+            <!-- Botón -->
+            <button type="submit" class="btn btn-login w-100">Registrarse</button>
+        </form>
+        <p class="text-center mt-3">
+            ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'core/js/register.js' %}"></script>
+<script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+
+
+{% endblock %}

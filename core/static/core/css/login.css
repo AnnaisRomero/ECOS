@@ -1,0 +1,13 @@
+/* Centrado del login */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+}
+
+.login-container .card {
+    max-width: 400px;
+    width: 100%;
+    border-radius: 12px;
+}

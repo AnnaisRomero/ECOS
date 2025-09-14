@@ -1,0 +1,45 @@
+/* Layout general */
+html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    margin-top: auto;
+}
+
+/* Botón naranja personalizado */
+.btn-login {
+    background-color: #ff6600;
+    color: white;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+.btn-login:hover {
+    background-color: #e65c00;
+    color: #fff;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #134f21 !important;
+}
+.navbar .nav-link {
+    color: white !important;
+}
+.navbar .nav-link:hover {
+    color: #d4f5d4 !important;
+}
+.navbar .navbar-brand {
+    color: white !important;
+    font-weight: bold;
+}

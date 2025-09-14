@@ -1,0 +1,19 @@
+.carousel-item img {
+    width: 100vw;        /* todo el ancho real de la pantalla */
+    height: 400px;       /* ajusta la altura que quieras */
+    object-fit: cover;   /* recorta manteniendo proporción */
+    object-position: center; /* centra la imagen */
+}
+
+/* Para móviles: altura menor */
+@media (max-width: 768px) {
+    .carousel-item img {
+        height: 250px;
+    }
+}
+.separador-productos {
+    background: linear-gradient(135deg, #4caf50, #2e7d32); /* verde eco */
+    color: white; /* texto en blanco */
+    font-size: 2rem;
+    letter-spacing: 2px;
+}
