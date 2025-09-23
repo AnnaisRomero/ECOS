@@ -1,0 +1,53 @@
+// core/js/auth_modal.js
+document.addEventListener("DOMContentLoaded", function () {
+  const modalEl = document.getElementById("authModal");
+  if (!modalEl) return;
+
+  const modal = new bootstrap.Modal(modalEl, {
+    backdrop: true,
+    keyboard: true,
+  });
+
+  const loginURL    = modalEl.dataset.loginUrl || "/login/";
+  const registerURL = modalEl.dataset.registerUrl || "/register/";
+
+  const authTarget  = document.getElementById("authTarget");
+  const loginBtn    = document.getElementById("authLoginBtn");
+  const registerBtn = document.getElementById("authRegisterBtn");
+
+  let currentNext = "/";
+  let currentTargetName = "esta sección";
+
+  // Todos los enlaces que requieran login
+  const triggers = document.querySelectorAll(".require-auth");
+
+  triggers.forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+
+      currentNext = el.getAttribute("data-next") || "/";
+      currentTargetName = el.getAttribute("data-target") || "esta sección";
+
+      if (authTarget)  authTarget.textContent = currentTargetName;
+      if (loginBtn)    loginBtn.setAttribute("href", `${loginURL}?next=${encodeURIComponent(currentNext)}`);
+      if (registerBtn) registerBtn.setAttribute("href", `${registerURL}?next=${encodeURIComponent(currentNext)}`);
+
+      modal.show();
+    });
+  });
+
+  // Asegura hrefs correctos justo antes de mostrar
+  modalEl.addEventListener("show.bs.modal", () => {
+    const next = currentNext || "/";
+    const label = currentTargetName || "esta sección";
+    if (authTarget)  authTarget.textContent = label;
+    if (loginBtn)    loginBtn.setAttribute("href", `${loginURL}?next=${encodeURIComponent(next)}`);
+    if (registerBtn) registerBtn.setAttribute("href", `${registerURL}?next=${encodeURIComponent(next)}`);
+  });
+
+  // Limpia estado al cerrar
+  modalEl.addEventListener("hidden.bs.modal", () => {
+    currentNext = "/";
+    currentTargetName = "esta sección";
+  });
+});

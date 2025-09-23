@@ -1,50 +1,89 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("registerForm");
-    const password = document.getElementById("password");
-    const confirmPassword = document.getElementById("confirm_password");
-    const captchaText = document.getElementById("captchaText");
-    const captchaInput = document.getElementById("captcha");
+    const passwordField = document.getElementById("password");
+    const confirmPasswordField = document.getElementById("confirm_password");
+    const birthdateField = document.getElementById("birthdate");
+    const errorsDiv = document.getElementById("formErrors");
 
-    // Generar captcha aleatorio (4 letras + 2 números)
-    function generateCaptcha() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let captcha = "";
-        for (let i = 0; i < 6; i++) {
-            captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+    function showErrors(messages) {
+        errorsDiv.style.display = "block";
+        if (Array.isArray(messages)) {
+            errorsDiv.innerHTML = messages.map(m => "<div>" + m + "</div>").join("");
+        } else {
+            errorsDiv.innerText = messages;
         }
-        captchaText.textContent = captcha;
-        return captcha;
     }
 
-    let currentCaptcha = generateCaptcha();
+    function clearErrors() {
+        errorsDiv.style.display = "none";
+        errorsDiv.innerHTML = "";
+    }
 
-    form.addEventListener("submit", (e) => {
-        let valid = true;
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearErrors();
 
-        // Validar contraseñas iguales
-        if (password.value !== confirmPassword.value) {
-            alert("Las contraseñas no coinciden");
-            valid = false;
+        // validaciones cliente
+        const password = passwordField.value.trim();
+        const confirmPassword = confirmPasswordField.value.trim();
+
+        if (password !== confirmPassword) {
+            showErrors("Las contraseñas no coinciden.");
+            return;
         }
 
-        // Validar fecha de nacimiento (mayor de 14 años, por ejemplo)
-        const birthdate = new Date(document.getElementById("birthdate").value);
+        // validar edad mínima 14 años
+        const birthdateVal = birthdateField.value;
+        if (!birthdateVal) {
+            showErrors("Ingrese fecha de nacimiento.");
+            return;
+        }
+        const birthdate = new Date(birthdateVal);
         const today = new Date();
-        const age = today.getFullYear() - birthdate.getFullYear();
+        let age = today.getFullYear() - birthdate.getFullYear();
+        const m = today.getMonth() - birthdate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthdate.getDate())) {
+            age--;
+        }
         if (isNaN(age) || age < 14) {
-            alert("Debes tener al menos 14 años");
-            valid = false;
+            showErrors("Debes tener al menos 14 años.");
+            return;
         }
 
-        // Validar captcha
-        if (captchaInput.value.trim().toUpperCase() !== currentCaptcha) {
-            alert("Captcha incorrecto");
-            currentCaptcha = generateCaptcha(); // regenerar
-            valid = false;
-        }
+        // preparar FormData (incluye el campo csrfmiddlewaretoken automáticamente)
+        const formData = new FormData(form);
 
-        if (!valid) {
-            e.preventDefault();
+        // obtener token CSRF desde el input oculto (está en el form por {% csrf_token %})
+        const csrfInput = form.querySelector("input[name='csrfmiddlewaretoken']");
+        const csrfToken = csrfInput ? csrfInput.value : null;
+
+        try {
+            const response = await fetch(form.action, {
+                method: "POST",
+                body: formData,
+                headers: csrfToken ? { "X-CSRFToken": csrfToken } : {},
+            });
+
+            const json = await response.json().catch(() => null);
+
+            if (response.ok) {
+                // redirigir al login; URL tomada del atributo data-login-url del form
+                const loginUrl = form.dataset.loginUrl || "/login/";
+                window.location.href = loginUrl;
+            } else {
+                // mostrar errores devueltos por el backend
+                if (json && json.error) {
+                    showErrors(json.error);
+                } else if (json && json.errors) {
+                    showErrors(json.errors);
+                } else {
+                    showErrors("Error al registrar usuario. Revisa la consola.");
+                }
+                console.error("Registro error:", response.status, json);
+            }
+        } catch (err) {
+            console.error("Error de red:", err);
+            showErrors("Error de conexión. Intenta de nuevo.");
         }
     });
 });

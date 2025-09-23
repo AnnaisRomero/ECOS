@@ -1,52 +1,119 @@
 <!DOCTYPE html>
 <html lang="es">
-{% load static %}
+{% load static user_extras %}
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}AppEcos{% endblock %}</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- CSS global -->
-    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
-
-    {% block extra_css %}
-    {% endblock %}
+  <meta charset="UTF-8" />
+  <title>{% block title %}AppEcos{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body>
-<nav class="navbar navbar-expand-lg">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="{% url 'home' %}">AppEcos</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Inicio</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Publicaciones</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Políticas</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Nosotros</a></li>
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'home' %}">AppEcos</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'home' %}">Inicio</a>
+        </li>
+
+        {% if user.is_authenticated %}
+          <!-- Publicaciones: dropdown SOLO si está logueado -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="{% url 'publicaciones' %}" id="pubsDropdown"
+               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Publicaciones
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pubsDropdown">
+              <li><a class="dropdown-item" href="{% url 'publicaciones' %}">Ver publicaciones</a></li>
+              <!-- Ajusta estas URL names si ya existen -->
+              <li><a class="dropdown-item" href="#">Mis publicaciones</a></li>
+              <li><a class="dropdown-item" href="#">Crear publicación</a></li>
             </ul>
-            <a href="{% url 'login' %}" class="btn btn-login ms-3">Iniciar Sesión</a>
+          </li>
+        {% else %}
+          <!-- No logueado: abre modal genérico -->
+          <li class="nav-item">
+            <a class="nav-link require-auth"
+               href="#"
+               data-next="{% url 'publicaciones' %}"
+               data-target="Publicaciones">Publicaciones</a>
+          </li>
+        {% endif %}
+
+        <li class="nav-item"><a class="nav-link" href="#">Políticas</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Nosotros</a></li>
+      </ul>
+
+      {% if user.is_authenticated %}
+        <!-- Perfil/Correo: dropdown -->
+        <div class="dropdown ms-3">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {{ user.email|email_name }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item disabled" href="#" tabindex="-1" aria-disabled="true">Editar (pronto)</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">Cerrar sesión</a></li>
+          </ul>
         </div>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-login ms-3">Iniciar Sesión</a>
+      {% endif %}
     </div>
+  </div>
 </nav>
 
-<!-- Contenido principal -->
-<main class="container my-4">
-    {% block content %}
-    {% endblock %}
+<main class="w-100 p-0">
+  {% block content %}{% endblock %}
 </main>
 
-<!-- Footer -->
 <footer class="bg-dark text-white text-center py-3">
-    <p>&copy; 2025 AppEcos - Todos los derechos reservados</p>
+  <p>&copy; 2025 AppEcos - Todos los derechos reservados</p>
 </footer>
 
-<!-- Bootstrap JS -->
+<!-- Modal genérico de autenticación (UN SOLO MODAL EN TODA LA APP) -->
+<div class="modal fade"
+     id="authModal"
+     tabindex="-1"
+     aria-labelledby="authModalLabel"
+     aria-hidden="true"
+     data-login-url="{% url 'login' %}"
+     data-register-url="{% url 'register' %}">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0">
+      <div class="modal-header" style="background:#2e7d32; color:#fff;">
+        <h5 class="modal-title" id="authModalLabel">Necesitas una cuenta</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        Para acceder a <strong id="authTarget">esta sección</strong>, inicia sesión o regístrate.
+      </div>
+      <div class="modal-footer">
+        <!-- Fallbacks por si no carga el JS -->
+        <a id="authLoginBtn" class="btn btn-success" href="{% url 'login' %}">Iniciar sesión</a>
+        <a id="authRegisterBtn" class="btn btn-outline-success" href="{% url 'register' %}">Registrarme</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap bundle (con Popper) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-{% block extra_js %}
-{% endblock %}
+<!-- JS genérico del modal de auth -->
+<script src="{% static 'core/js/auth_modal.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>
